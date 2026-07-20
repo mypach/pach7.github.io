@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blueprint Length Engine | เครื่องมือวัดระยะงานวิศวกรรม</title>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bp-blue: #0b192c;
+            --bp-grid: #1e3e62;
+            --bp-cyan: #00fff0;
+            --bp-amber: #ff9f1c;
+            --bp-card: #112233;
+            --bp-border: #1f4268;
+            --text-light: #e2e8f0;
+            --text-muted: #94a3b8;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        body {
+            background-color: var(--bp-blue);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            /* Blueprint Grid Pattern Background */
+            background-image: 
+                linear-gradient(rgba(30, 62, 98, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 62, 98, 0.3) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(11, 25, 44, 0.95);
+            border-bottom: 2px solid var(--bp-cyan);
+            padding: 1rem 1.5rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .header-wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand i {
+            font-size: 2rem;
+            color: var(--bp-cyan);
+        }
+
+        .brand h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.25rem;
+            letter-spacing: 1px;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .badge {
+            background: var(--bp-cyan);
+            color: var(--bp-blue);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* Main Layout */
+        main {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 1.5rem;
+        }
+
+        /* Left Side: Converter Core */
+        .converter-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--bp-card);
+            border: 1px solid var(--bp-border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            color: var(--bp-cyan);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Input Controls */
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .field-group label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        input[type="number"], select {
+            background: #08121e;
+            border: 1px solid var(--bp-border);
+            color: #fff;
+            padding: 0.9rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input[type="number"]:focus, select:focus {
+            border-color: var(--bp-cyan);
+            box-shadow: 0 0 10px rgba(0, 255, 240, 0.2);
+        }
+
+        .btn-swap {
+            background: var(--bp-border);
+            border: none;
+            color: var(--bp-cyan);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            margin-top: 1.2rem;
+            transition: 0.2s;
+        }
+
+        .btn-swap:hover {
+            background: var(--bp-cyan);
+            color: var(--bp-blue);
+            transform: rotate(180deg);
+        }
+
+        /* Quick Presets Chips */
+        .presets-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 1rem;
+        }
+
+        .chip {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--bp-border);
+            color: var(--text-light);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .chip:hover {
+            border-color: var(--bp-amber);
+            color: var(--bp-amber);
+        }
+
+        /* Visualizer Box */
+        .visualizer {
+            background: #08121e;
+            border: 1px dashed var(--bp-border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .scale-bar-wrap {
+            position: relative;
+            margin: 15px 0;
+        }
+
+        .scale-bar {
+            height: 12px;
+            background: linear-gradient(90deg, var(--bp-cyan), var(--bp-amber));
+            border-radius: 6px;
+            width: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.85rem;
+            color: var(--bp-cyan);
+        }
+
+        /* Live Matrix Grid */
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px;
+            margin-top: 0.5rem;
+        }
+
+        .matrix-item {
+            background: #08121e;
+            border: 1px solid var(--bp-border);
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .matrix-item .unit {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .matrix-item .val {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-top: 4px;
+            word-break: break-all;
+        }
+
+        /* Right Side: History Sidebar */
+        .history-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .history-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #08121e;
+            border: 1px solid var(--bp-border);
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item .txt {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .btn-copy {
+            background: none;
+            border: none;
+            color: var(--bp-cyan);
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .btn-copy:hover {
+            color: #fff;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--bp-border);
+            background: var(--bp-blue);
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+            .btn-swap {
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="header-wrap">
+            <div class="brand">
+                <i class="fa-solid fa-compass-drafting"></i>
+                <div>
+                    <h1>Blueprint Length Engine</h1>
+                </div>
+            </div>
+            <span class="badge">PRO CAD VERSION</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Main Converter Panel -->
+        <div class="converter-panel">
+            
+            <!-- Card 1: Main Converter Input -->
+            <div class="card">
+                <div class="card-title">
+                    <i class="fa-solid fa-sliders"></i> เครื่องมือแปลงหน่วยความยาว
+                </div>
+
+                <div class="input-row">
+                    <!-- From -->
+                    <div class="field-group">
+                        <label>ป้อนขนาด / หน่วยต้นทาง</label>
+                        <input type="number" id="fromVal" value="1" step="any">
+                        <select id="fromUnit">
+                            <option value="mm">มิลลิเมตร (mm)</option>
+                            <option value="cm">เซนติเมตร (cm)</option>
+                            <option value="m" selected>เมตร (m)</option>
+                            <option value="km">กิโลเมตร (km)</option>
+                            <option value="in">นิ้ว (in)</option>
+                            <option value="ft">ฟุต (ft)</option>
+                            <option value="yd">หลา (yd)</option>
+                            <option value="mi">ไมล์ (mi)</option>
+                        </select>
+                    </div>
+
+                    <!-- Swap Button -->
+                    <button class="btn-swap" id="swapBtn" title="สลับหน่วย">
+                        <i class="fa-solid fa-right-left"></i>
+                    </button>
+
+                    <!-- To -->
+                    <div class="field-group">
+                        <label>หน่วยปลายทางที่ต้องการ</label>
+                        <input type="number" id="toVal" readonly placeholder="ผลลัพธ์">
+                        <select id="toUnit">
+                            <option value="mm">มิลลิเมตร (mm)</option>
+                            <option value="cm">เซนติเมตร (cm)</option>
+                            <option value="m">เมตร (m)</option>
+                            <option value="km">กิโลเมตร (km)</option>
+                            <option value="in">นิ้ว (in)</option>
+                            <option value="ft" selected>ฟุต (ft)</option>
+                            <option value="yd">หลา (yd)</option>
+                            <option value="mi">ไมล์ (mi)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Presets -->
+                <div style="margin-top: 1rem;">
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">ระยะสเปกงานช่างพบบ่อย:</span>
+                    <div class="presets-wrap">
+                        <button class="chip" onclick="applyPreset(4, 'm', 'ft')">ก้าวเสาบ้าน (4 m)</button>
+                        <button class="chip" onclick="applyPreset(2.8, 'm', 'cm')">ความสูงฝ้า (2.8 m)</button>
+                        <button class="chip" onclick="applyPreset(0.9, 'm', 'in')">ประตูมาตรฐาน (0.9 m)</button>
+                        <button class="chip" onclick="applyPreset(8, 'ft', 'm')">ไม้อัดแผ่นยาว (8 ft)</button>
+                    </div>
+                </div>
+
+                <!-- Blueprint Visualizer Bar -->
+                <div class="visualizer">
+                    <div class="scale-labels">
+                        <span id="visFromLabel">1 m</span>
+                        <i class="fa-solid fa-arrow-right-long" style="color:var(--text-muted);"></i>
+                        <span id="visToLabel" style="color:var(--bp-amber);">3.2808 ft</span>
+                    </div>
+                    <div class="scale-bar-wrap">
+                        <div class="scale-bar" id="visBar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Live Multi-Unit Matrix -->
+            <div class="card">
+                <div class="card-title">
+                    <i class="fa-solid fa-table-cells"></i> ตารางเปรียบเทียบทุกหน่วยทันที (Live Matrix)
+                </div>
+                <div class="matrix-grid" id="matrixGrid">
+                    <!-- Javascript will render matrix items here -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right History Sidebar -->
+        <div class="history-panel">
+            <div class="card">
+                <div class="card-title" style="justify-content: space-between;">
+                    <span><i class="fa-solid fa-clock-rotate-left"></i> ประวัติการคำนวณ</span>
+                    <i class="fa-solid fa-trash-can" style="cursor:pointer;" onclick="clearHistory()" title="ล้างประวัติ"></i>
+                </div>
+                <ul class="history-list" id="historyList">
+                    <!-- Dynamic History -->
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 Architectural Engineering Toolset | Blueprint Edition</p>
+    </footer>
+
+    <!-- JavaScript logic -->
+    <script>
+        // Rates relative to Meter (m)
+        const rates = {
+            mm: 0.001,
+            cm: 0.01,
+            m: 1,
+            km: 1000,
+            in: 0.0254,
+            ft: 0.3048,
+            yd: 0.9144,
+            mi: 1609.344
+        };
+
+        const unitNames = {
+            mm: 'มิลลิเมตร', cm: 'เซนติเมตร', m: 'เมตร', km: 'กิโลเมตร',
+            in: 'นิ้ว', ft: 'ฟุต', yd: 'หลา', mi: 'ไมล์'
+        };
+
+        // DOM elements
+        const fromVal = document.getElementById('fromVal');
+        const toVal = document.getElementById('toVal');
+        const fromUnit = document.getElementById('fromUnit');
+        const toUnit = document.getElementById('toUnit');
+        const swapBtn = document.getElementById('swapBtn');
+        const visFromLabel = document.getElementById('visFromLabel');
+        const visToLabel = document.getElementById('visToLabel');
+        const matrixGrid = document.getElementById('matrixGrid');
+        const historyList = document.getElementById('historyList');
+
+        let historyData = JSON.parse(localStorage.getItem('calc_history') || '[]');
+
+        function calculate() {
+            const val = parseFloat(fromVal.value);
+            if (isNaN(val)) {
+                toVal.value = '';
+                visFromLabel.textContent = '0';
+                visToLabel.textContent = '0';
+                return;
+            }
+
+            const uFrom = fromUnit.value;
+            const uTo = toUnit.value;
+
+            // Convert via Meter base
+            const inMeters = val * rates[uFrom];
+            const result = inMeters / rates[uTo];
+
+            // Format decimals
+            const formatted = Number(result.toFixed(4));
+            toVal.value = formatted;
+
+            // Update Visualizer
+            visFromLabel.textContent = `${val} ${uFrom}`;
+            visToLabel.textContent = `${formatted} ${uTo}`;
+
+            // Render Multi-Unit Matrix
+            renderMatrix(inMeters);
+        }
+
+        function renderMatrix(baseMeters) {
+            matrixGrid.innerHTML = '';
+            Object.keys(rates).forEach(u => {
+                const converted = Number((baseMeters / rates[u]).toFixed(4));
+                const item = document.createElement('div');
+                item.className = 'matrix-item';
+                item.innerHTML = `
+                    <div class="unit">${unitNames[u]} (${u})</div>
+                    <div class="val">${converted.toLocaleString()}</div>
+                `;
+                matrixGrid.appendChild(item);
+            });
+        }
+
+        function applyPreset(val, from, to) {
+            fromVal.value = val;
+            fromUnit.value = from;
+            toUnit.value = to;
+            calculate();
+            saveHistory(val, from, toVal.value, to);
+        }
+
+        function saveHistory(fVal, fU, tVal, tU) {
+            if (!tVal) return;
+            const item = `${fVal} ${fU} = ${tVal} ${tU}`;
+            if (historyData[0] === item) return; // Prevent duplicates
+
+            historyData.unshift(item);
+            if (historyData.length > 8) historyData.pop();
+
+            localStorage.setItem('calc_history', JSON.stringify(historyData));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            historyList.innerHTML = '';
+            if (historyData.length === 0) {
+                historyList.innerHTML = '<li style="font-size:0.8rem; color:var(--text-muted); text-align:center;">ไม่มีประวัติการบันทึก</li>';
+                return;
+            }
+
+            historyData.forEach(text => {
+                const li = document.createElement('li');
+                li.className = 'history-item';
+                li.innerHTML = `
+                    <span class="txt">${text}</span>
+                    <button class="btn-copy" onclick="copyText('${text}')" title="คัดลอก"><i class="fa-regular fa-copy"></i></button>
+                `;
+                historyList.appendChild(li);
+            });
+        }
+
+        function copyText(txt) {
+            navigator.clipboard.writeText(txt);
+            alert('คัดลอกลง Clipboard เรียบร้อย: ' + txt);
+        }
+
+        function clearHistory() {
+            historyData = [];
+            localStorage.removeItem('calc_history');
+            renderHistory();
+        }
+
+        // Event Listeners
+        fromVal.addEventListener('input', () => {
+            calculate();
+        });
+        
+        fromVal.addEventListener('change', () => {
+            saveHistory(fromVal.value, fromUnit.value, toVal.value, toUnit.value);
+        });
+
+        fromUnit.addEventListener('change', () => {
+            calculate();
+            saveHistory(fromVal.value, fromUnit.value, toVal.value, toUnit.value);
+        });
+
+        toUnit.addEventListener('change', () => {
+            calculate();
+            saveHistory(fromVal.value, fromUnit.value, toVal.value, toUnit.value);
+        });
+
+        swapBtn.addEventListener('click', () => {
+            const temp = fromUnit.value;
+            fromUnit.value = toUnit.value;
+            toUnit.value = temp;
+            calculate();
+            saveHistory(fromVal.value, fromUnit.value, toVal.value, toUnit.value);
+        });
+
+        // Init
+        calculate();
+        renderHistory();
+    </script>
+</body>
+</html>
